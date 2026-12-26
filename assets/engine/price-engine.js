@@ -130,6 +130,7 @@
 
   // ---- 渲染 SVG ----
   const COLORS = { jd: "#e1251b", taobao: "#ff6a00", pdd: "#e02e24" };
+  const PLATFORM_CN = { jd: "京东", taobao: "淘宝", pdd: "拼多多" };
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function wrap(s, n) { return s.length <= n ? s : s.slice(0, n - 1) + "…"; }
 
@@ -146,7 +147,7 @@
       const y = top + i * (barH + gap);
       const w = Math.max(2, plotW * p.price / maxP);
       const c = COLORS[p.platform] || "#4c78a8";
-      s += `<text x='6' y='${y + barH - 4}' font-size='9' fill='#666'>${esc(wrap(`[${p.platform}] ${p.shop}`, 12))}</text>`;
+      s += `<text x='6' y='${y + barH - 4}' font-size='9' fill='#666'>${esc(wrap(`${PLATFORM_CN[p.platform] || p.platform} ${p.shop}`, 12))}</text>`;
       s += `<rect x='${left}' y='${y}' width='${w.toFixed(1)}' height='${barH}' rx='2' fill='${c}' opacity='0.85'/>`;
       s += `<text x='${left + w + 3}' y='${y + barH - 4}' font-size='9' fill='#333'>¥${p.price.toFixed(2)}</text>`;
     });
@@ -175,7 +176,7 @@
       const yy = y(avg);
       const c = COLORS[plat] || "#4c78a8";
       s += `<line x1='${left}' y1='${yy.toFixed(1)}' x2='${width - right}' y2='${yy.toFixed(1)}' stroke='${c}' stroke-dasharray='4,3' stroke-width='1' opacity='0.7'/>`;
-      s += `<text x='${width - right + 3}' y='${(yy + 3).toFixed(1)}' font-size='8' fill='${c}'>${plat} ¥${avg.toFixed(0)}</text>`;
+      s += `<text x='${width - right + 3}' y='${(yy + 3).toFixed(1)}' font-size='8' fill='${c}'>${PLATFORM_CN[plat] || plat} 均价 ¥${avg.toFixed(0)}</text>`;
     });
     // 折线 + 点
     const pts = list.map((p, i) => `${x(i).toFixed(1)},${y(p.price).toFixed(1)}`).join(" ");
