@@ -86,6 +86,12 @@
   .product .right { text-align: right; flex-shrink: 0; }
   .product .price { color: var(--jd); font-size: 17px; font-weight: 700; }
   .product .score { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .buy-btn {
+    margin-top: 6px; padding: 4px 10px; font-size: 11px;
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 6px; cursor: pointer;
+  }
+  .buy-btn:active { transform: scale(0.96); }
   .badge {
     display: inline-block; padding: 1px 6px; border-radius: 8px; font-size: 10px; margin-right: 4px;
   }
@@ -255,12 +261,27 @@ function render(result) {
       <div class="info">
         <div class="name">${platformBadge(p.platform)}${recBadge(p.recommendation)}${p.name}</div>
         <div class="meta">${p.shop} · 销量 ${p.sales.toLocaleString()} · 评分 ${p.shopScore.toFixed(2)}</div>
+        <button class="buy-btn" data-url="${p.url}" data-platform="${p.platform}">去 ${p.platform === 'jd' ? '京东' : p.platform === 'taobao' ? '淘宝' : '拼多多'} 查看 ›</button>
       </div>
       <div class="right">
         <div class="price">¥${p.price.toFixed(2)}</div>
         <div class="score">性价比 ${p.costScore.toFixed(1)}</div>
       </div>`;
     box.appendChild(div);
+  });
+
+  // 绑定"去购买"按钮 - 新窗口打开, 避免在 PWA 内部跳转
+  box.querySelectorAll(".buy-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const url = btn.dataset.url;
+      if (url && url !== "#") {
+        window.open(url, "_blank", "noopener,noreferrer");
+      } else {
+        alert("示例数据, 无真实商品链接");
+      }
+    });
   });
 
   // 图表
