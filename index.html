@@ -275,12 +275,16 @@ function render(result) {
     btn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
-      const url = btn.dataset.url;
-      if (url && url !== "#") {
-        window.open(url, "_blank", "noopener,noreferrer");
-      } else {
-        alert("示例数据, 无真实商品链接");
+      let url = btn.dataset.url;
+      const plat = btn.dataset.platform;
+      // 如果是示例数据 (url=#), 自动跳到对应平台的搜索页
+      if (!url || url === "#") {
+        const keyword = encodeURIComponent(($("kw").value || "蓝牙耳机").trim() || "蓝牙耳机");
+        if (plat === "jd") url = `https://search.jd.com/Search?keyword=${keyword}`;
+        else if (plat === "taobao") url = `https://s.taobao.com/search?q=${keyword}`;
+        else if (plat === "pdd") url = `https://mobile.yangkeduo.com/search_result.html?search_key=${keyword}`;
       }
+      window.open(url, "_blank", "noopener,noreferrer");
     });
   });
 
