@@ -89,12 +89,18 @@
       const mod = MODIFIERS[Math.floor(rng() * MODIFIERS.length)];
       const pid = `${platform}_${Math.floor(rng() * 0xffffffff).toString(16).padStart(8, "0")}`;
       const history = genHistory(`${platform}|${keyword}|${i}`, price);
+      // 优惠券模拟: 30% 概率有券, 面额 5-30 元
+      const coupon = rng() < 0.35 ? { amount: Math.round(5 + rng() * 25), threshold: Math.round(price * 0.8) } : null;
+      // AI 价格预测: 基于历史趋势简单预测 7 天
+      const recent = history.points.slice(-14).map(p => p.price);
+      const trend = recent.length > 1 ? (recent[recent.length - 1] - recent[0]) / recent[0] : 0;
+      const prediction = trend < -0.03 ? "📉 预计继续下降" : trend > 0.03 ? "📈 预计回升" : "📊 近期平稳";
       out.push({
         platform, name: `${mod}${keyword} 第${i + 1}款 多规格可选`,
         price, sales, shopScore: score, shop, keyword,
         url: URLS[platform] + encodeURIComponent(keyword) + `&pid=${pid}`,
         productId: pid, collectedAt: now,
-        history,
+        history, coupon, prediction,
       });
     }
     return out;

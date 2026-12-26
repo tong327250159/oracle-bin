@@ -104,6 +104,8 @@
   .tag.lowest { background: #f6ffed; color: #389e0d; }
   .tag.rec { background: #fff7e6; color: #d46b08; }
   .tag.alt { background: #f9f0ff; color: #531dab; }
+  .tag.coupon { background: #fff1f0; color: #cf1322; border: 1px dashed #ff4d4f; }
+  .product .after { font-size: 11px; color: #cf1322; font-weight: 600; margin-top: 1px; }
   .product .meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
   .product .right { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; }
   .product .price-row { display: flex; align-items: baseline; gap: 2px; justify-content: flex-end; }
@@ -359,16 +361,19 @@ function renderList() {
     const dropTag = h.dropPct > 5 ? `<span class="tag drop">↓${h.dropPct}%</span>` : "";
     const lowestTag = h.isLowest ? `<span class="tag lowest">历史最低</span>` : "";
     const rmly = h.histAvg ? `<span class="rmly">¥${h.histAvg.toFixed(0)}</span>` : "";
+    const couponTag = p.coupon ? `<span class="tag coupon">券¥${p.coupon.amount}</span>` : "";
+    const afterPrice = p.coupon ? (p.price - p.coupon.amount).toFixed(2) : null;
     div.innerHTML = `
       <button class="fav ${isFav(p.productId) ? "on" : ""}" data-pid="${p.productId}">${isFav(p.productId) ? "♥" : "♡"}</button>
       <div class="thumb" style="background:${thumbColor(p.platform)}">${thumbEmoji(p.platform)}</div>
       <div class="info">
         <div class="name">${p.name}</div>
-        <div class="tags">${platformBadge(p.platform)}${recBadge(p.recommendation)}${dropTag}${lowestTag}</div>
+        <div class="tags">${platformBadge(p.platform)}${recBadge(p.recommendation)}${dropTag}${lowestTag}${couponTag}</div>
         <div class="meta">${p.shop} · 销量 ${p.sales.toLocaleString()} · 评分 ${p.shopScore.toFixed(2)}</div>
       </div>
       <div class="right">
         <div class="price-row">${rmly}<span class="price"><span class="yen">¥</span>${p.price.toFixed(2)}</span></div>
+        ${afterPrice ? `<div class="after">券后 ¥${afterPrice}</div>` : ""}
         <div class="score-bar"><div class="score-fill" style="width:${p.costScore}%"></div></div>
         <div class="score-txt">性价比 ${p.costScore.toFixed(1)}</div>
       </div>`;
@@ -424,14 +429,20 @@ function renderFavs() {
 // ---- 详情弹窗 ----
 function openModal(p) {
   $("modalTitle").textContent = p.name;
-  $("modalTags").innerHTML = platformBadge(p.platform) + recBadge(p.recommendation);
+  const couponHtml = p.coupon ? `<span class="tag coupon">券¥${p.coupon.amount} (满${p.coupon.threshold}可用)</span>` : "";
+  $("modalTags").innerHTML = platformBadge(p.platform) + recBadge(p.recommendation) + couponHtml;
   const h = p.history || {};
+  const afterPrice = p.coupon ? (p.price - p.coupon.amount).toFixed(2) : null;
   $("modalHistStats").innerHTML = `
     <div class="hist-stat"><div class="v">¥${p.price.toFixed(2)}</div><div class="l">当前价</div></div>
+    <div class="hist-stat"><div class="v">${afterPrice ? "¥" + afterPrice : "-"}</div><div class="l">券后价</div></div>
     <div class="hist-stat"><div class="v">¥${(h.histLow || p.price).toFixed(0)}</div><div class="l">历史最低</div></div>
-    <div class="hist-stat"><div class="v">¥${(h.histHigh || p.price).toFixed(0)}</div><div class="l">历史最高</div></div>
-    <div class="hist-stat"><div class="v">${h.dropPct ? h.dropPct.toFixed(1) + "%" : "-"}</div><div class="l">降幅</div></div>`;
-  $("modalChart").innerHTML = PriceEngine.historyChart(h);
+    <div class="hist-stat"><div class="v">¥${(h.histHigh || p.price).toFixed(0)}</div><div class="l">历史最高</div></div>`;
+  $("modalChart").innerHTML = `
+    <div style="background:var(--bg);border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:12px;">
+      🤖 AI 预测: ${p.prediction || "📊 近期平稳"}
+    </div>
+    ${PriceEngine.historyChart(h)}`;
   $("modalBuy").onclick = () => {
     let url = p.url;
     if (!url || url === "#") {
