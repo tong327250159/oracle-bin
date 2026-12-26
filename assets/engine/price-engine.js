@@ -43,6 +43,34 @@
     pdd: "https://mobile.yangkeduo.com/search_result.html?search_key=",
   };
 
+  // ---- 历史价格模拟 (近90天) ----
+  function genHistory(seedStr, currentPrice) {
+    const rng = seedFromString(seedStr + "|hist");
+    const pts = [];
+    // 模拟一个价格区间: 历史均价 = 当前价 * (1.05 ~ 1.3)
+    const histBase = currentPrice * (1.05 + rng() * 0.25);
+    let price = histBase;
+    for (let d = 89; d >= 0; d--) {
+      // 随机波动 ±5%, 偶尔促销降 10-20%
+      const drift = (rng() - 0.5) * 0.08;
+      price = price * (1 + drift);
+      if (rng() < 0.08) price *= (0.82 + rng() * 0.1); // 促销
+      price = Math.max(currentPrice * 0.7, Math.min(histBase * 1.3, price));
+      pts.push({ day: d, price: +price.toFixed(2) });
+    }
+    // 最后一个点设为当前价
+    pts[pts.length - 1].price = currentPrice;
+    const prices = pts.map(p => p.price);
+    return {
+      points: pts,
+      histLow: Math.min(...prices),
+      histHigh: Math.max(...prices),
+      histAvg: +(prices.reduce((a, b) => a + b, 0) / prices.length).toFixed(2),
+      isLowest: currentPrice <= Math.min(...prices) * 1.01,
+      dropPct: +((1 - currentPrice / histBase) * 100).toFixed(1),
+    };
+  }
+
   // ---- 单平台采集 ----
   function collectPlatform(platform, keyword, limit) {
     const prof = PROFILE[platform];
@@ -60,11 +88,13 @@
       const shop = shops[Math.floor(rng() * shops.length)];
       const mod = MODIFIERS[Math.floor(rng() * MODIFIERS.length)];
       const pid = `${platform}_${Math.floor(rng() * 0xffffffff).toString(16).padStart(8, "0")}`;
+      const history = genHistory(`${platform}|${keyword}|${i}`, price);
       out.push({
         platform, name: `${mod}${keyword} 第${i + 1}款 多规格可选`,
         price, sales, shopScore: score, shop, keyword,
         url: URLS[platform] + encodeURIComponent(keyword) + `&pid=${pid}`,
         productId: pid, collectedAt: now,
+        history,
       });
     }
     return out;
@@ -188,6 +218,35 @@
     return s + "</svg>";
   }
 
+  // ---- 单个商品的历史价格曲线 ----
+  function historyChart(history, width = 340, height = 120) {
+    if (!history || !history.points || !history.points.length) return "";
+    const pts = history.points;
+    const left = 30, right = 10, top = 10, bottom = 18;
+    const plotW = width - left - right, plotH = height - top - bottom;
+    const prices = pts.map(p => p.price);
+    const pMin = Math.min(...prices), pMax = Math.max(...prices);
+    const span = (pMax - pMin) || 1;
+    const n = pts.length;
+    const x = i => left + plotW * i / (n - 1);
+    const y = v => top + plotH * (1 - (v - pMin) / span);
+    let s = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${width} ${height}' width='100%' font-family='sans-serif'>`;
+    for (let i = 0; i <= 2; i++) {
+      const v = pMin + span * i / 2;
+      const yy = y(v);
+      s += `<line x1='${left}' y1='${yy.toFixed(1)}' x2='${width - right}' y2='${yy.toFixed(1)}' stroke='#f0f0f0' stroke-width='0.5'/>`;
+      s += `<text x='2' y='${(yy + 3).toFixed(1)}' font-size='7' fill='#bbb'>¥${v.toFixed(0)}</text>`;
+    }
+    const linePts = pts.map((p, i) => `${x(i).toFixed(1)},${y(p.price).toFixed(1)}`).join(" ");
+    s += `<polygon points='${left},${top + plotH} ${linePts} ${x(n - 1).toFixed(1)},${top + plotH}' fill='#2563eb' opacity='0.08'/>`;
+    s += `<polyline points='${linePts}' fill='none' stroke='#2563eb' stroke-width='1.5'/>`;
+    const lastX = x(n - 1), lastY = y(prices[n - 1]);
+    s += `<circle cx='${lastX.toFixed(1)}' cy='${lastY.toFixed(1)}' r='3' fill='#e1251b'/>`;
+    s += `<text x='${left}' y='${height - 4}' font-size='7' fill='#aaa'>90天前</text>`;
+    s += `<text x='${width - right - 30}' y='${height - 4}' font-size='7' fill='#aaa'>今天</text>`;
+    return s + "</svg>";
+  }
+
   // ---- 主入口 ----
   function run({ keyword, platforms = ["jd", "taobao", "pdd"], limit = 8 }) {
     let raw = [];
@@ -201,8 +260,9 @@
       stats: { ...stats, cleaned: cleaned.length },
       products: kept,
       charts: { bar: barChart(kept), trend: trendChart(kept) },
+      historyChart,
     };
   }
 
-  global.PriceEngine = { run, _normName: normName };
+  global.PriceEngine = { run, historyChart, _normName: normName };
 })(window);

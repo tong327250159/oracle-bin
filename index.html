@@ -6,113 +6,155 @@
 <meta name="theme-color" content="#1e3a8a" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>比价猎手 · 电商价格对比</title>
+<title>比价猎手 · 三平台比价</title>
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
 <style>
   :root {
-    --bg: #f3f5f9; --card: #ffffff; --ink: #111827; --muted: #6b7280;
-    --accent: #2563eb; --accent-2: #1e3a8a; --good: #16a34a; --warn: #f59e0b;
-    --border: #e5e7eb; --shadow: 0 2px 10px rgba(17, 24, 39, .06);
+    --bg: #f5f6fa; --card: #ffffff; --ink: #1a1d26; --muted: #8b8fa3;
+    --accent: #ff4d4f; --accent-2: #cf1322; --good: #52c41a; --warn: #faad14;
+    --border: #ebedf2; --shadow: 0 2px 12px rgba(17, 24, 39, .05);
     --jd: #e1251b; --taobao: #ff6a00; --pdd: #e02e24;
+    --price: #ff4d4f;
   }
   [data-theme="dark"] {
-    --bg: #0f172a; --card: #1e293b; --ink: #e2e8f0; --muted: #94a3b8;
-    --border: #334155; --shadow: 0 2px 10px rgba(0,0,0,.4);
+    --bg: #0f172a; --card: #1e293b; --ink: #e8eaf0; --muted: #8b93a7;
+    --border: #2d3748; --shadow: 0 2px 12px rgba(0,0,0,.4);
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
   html, body { margin: 0; padding: 0; }
   body {
     background: var(--bg); color: var(--ink);
     font-family: -apple-system, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
-    padding-bottom: 76px; min-height: 100vh;
+    padding-bottom: 80px; min-height: 100vh;
   }
-  /* ---- 顶部 App Bar ---- */
+  /* ---- 顶部 ---- */
   .appbar {
     position: sticky; top: 0; z-index: 20;
-    background: linear-gradient(135deg, var(--accent-2), var(--accent));
-    color: #fff; padding: env(safe-area-inset-top, 12px) 16px 12px;
+    background: linear-gradient(135deg, #cf1322, #ff4d4f);
+    color: #fff; padding: env(safe-area-inset-top, 14px) 16px 14px;
+    box-shadow: 0 4px 14px rgba(207,19,34,.25);
+  }
+  .appbar h1 { font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .appbar p { font-size: 11px; opacity: .9; margin-top: 3px; }
+  /* ---- 搜索 ---- */
+  .searchbar { padding: 12px 16px 4px; }
+  .searchbar .row { display: flex; gap: 8px; align-items: center; }
+  .searchbar input {
+    flex: 1; padding: 11px 16px; border-radius: 22px; border: 2px solid transparent;
+    background: var(--card); color: var(--ink); font-size: 15px; outline: none;
     box-shadow: var(--shadow);
   }
-  .appbar h1 { margin: 0; font-size: 18px; font-weight: 600; }
-  .appbar p { margin: 2px 0 0; font-size: 11px; opacity: .85; }
-
-  /* ---- 搜索工具栏 ---- */
-  .searchbar { padding: 12px 16px; }
-  .searchbar .row { display: flex; gap: 8px; align-items: center; }
-  .searchbar input[type=text] {
-    flex: 1; padding: 12px 14px; border-radius: 24px; border: 1px solid var(--border);
-    background: var(--card); color: var(--ink); font-size: 15px; outline: none;
-  }
+  .searchbar input:focus { border-color: var(--accent); }
   .searchbar button {
-    padding: 12px 18px; border-radius: 24px; border: none;
+    padding: 11px 20px; border-radius: 22px; border: none;
     background: var(--accent); color: #fff; font-size: 14px; font-weight: 600;
+    box-shadow: 0 4px 10px rgba(255,77,79,.3);
   }
-  .searchbar button:active { transform: scale(.96); }
-  .chips { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .searchbar button:active { transform: scale(.95); }
+  .hot { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+  .hot .lbl { font-size: 11px; color: var(--muted); }
+  .hot-tag {
+    padding: 4px 12px; border-radius: 14px; font-size: 12px;
+    background: var(--card); border: 1px solid var(--border); color: var(--ink);
+  }
+  .hot-tag:active { background: var(--accent); color: #fff; }
+  /* ---- 平台选择 + 排序 ---- */
+  .toolbar { padding: 8px 16px; display: flex; gap: 6px; overflow-x: auto; }
+  .toolbar::-webkit-scrollbar { display: none; }
   .chip {
-    padding: 6px 12px; border-radius: 16px; font-size: 12px;
+    padding: 5px 12px; border-radius: 14px; font-size: 12px; white-space: nowrap;
     background: var(--card); border: 1px solid var(--border); color: var(--muted);
   }
-  .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .chip.disabled { opacity: .5; }
-
-  /* ---- 统计卡片 ---- */
-  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 4px 16px 12px; }
+  .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  /* ---- 统计条 ---- */
+  .stats { display: flex; gap: 8px; padding: 4px 16px 10px; }
   .stat {
-    background: var(--card); border-radius: 10px; padding: 10px 4px;
+    flex: 1; background: var(--card); border-radius: 10px; padding: 8px 4px;
     text-align: center; box-shadow: var(--shadow);
   }
-  .stat .n { font-size: 15px; font-weight: 700; color: var(--accent); }
-  .stat .l { font-size: 10px; color: var(--muted); margin-top: 2px; }
-
-  /* ---- 视图切换 ---- */
+  .stat .n { font-size: 14px; font-weight: 700; color: var(--price); }
+  .stat .l { font-size: 10px; color: var(--muted); margin-top: 1px; }
+  /* ---- 视图 ---- */
   .view { display: none; padding: 0 16px; }
   .view.active { display: block; }
-
   /* ---- 商品卡片 ---- */
   .product {
-    background: var(--card); border-radius: 14px; padding: 12px 14px;
+    background: var(--card); border-radius: 14px; padding: 12px;
     margin-bottom: 10px; box-shadow: var(--shadow); display: flex; gap: 12px;
+    position: relative; cursor: pointer;
   }
+  .product:active { opacity: .85; }
   .product .thumb {
-    width: 56px; height: 56px; border-radius: 10px; flex-shrink: 0;
+    width: 70px; height: 70px; border-radius: 10px; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center;
-    color: #fff; font-weight: 700; font-size: 13px;
+    font-size: 28px; color: #fff;
   }
   .product .info { flex: 1; min-width: 0; }
-  .product .name { font-size: 13px; line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .product .meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
-  .product .right { text-align: right; flex-shrink: 0; }
-  .product .price { color: var(--jd); font-size: 17px; font-weight: 700; }
-  .product .score { font-size: 10px; color: var(--muted); margin-top: 2px; }
-  .buy-btn {
-    margin-top: 6px; padding: 4px 10px; font-size: 11px;
-    background: var(--accent); color: #fff; border: none;
-    border-radius: 6px; cursor: pointer;
+  .product .name {
+    font-size: 13px; line-height: 1.4; font-weight: 500;
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   }
-  .buy-btn:active { transform: scale(0.96); }
-  .badge {
-    display: inline-block; padding: 1px 6px; border-radius: 8px; font-size: 10px; margin-right: 4px;
+  .tags { margin: 4px 0; display: flex; gap: 4px; flex-wrap: wrap; }
+  .tag {
+    display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 600;
   }
-  .badge.jd { background: #fee2e2; color: var(--jd); }
-  .badge.taobao { background: #ffedd5; color: var(--taobao); }
-  .badge.pdd { background: #fce7f3; color: var(--pdd); }
-  .badge.rec { background: #dcfce7; color: #166534; }
-  .badge.alt { background: #fef3c7; color: #92400e; }
-
-  /* ---- 图表容器 ---- */
+  .tag.platform { color: #fff; }
+  .tag.drop { background: #fff1f0; color: #cf1322; }
+  .tag.lowest { background: #f6ffed; color: #389e0d; }
+  .tag.rec { background: #fff7e6; color: #d46b08; }
+  .tag.alt { background: #f9f0ff; color: #531dab; }
+  .product .meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .product .right { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .product .price-row { display: flex; align-items: baseline; gap: 2px; justify-content: flex-end; }
+  .product .rmly { font-size: 10px; color: var(--muted); text-decoration: line-through; }
+  .product .price { color: var(--price); font-size: 19px; font-weight: 800; }
+  .product .price .yen { font-size: 12px; }
+  .product .score-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+  .product .score-fill { height: 100%; background: linear-gradient(90deg, #ff4d4f, #faad14); border-radius: 2px; }
+  .product .score-txt { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .fav {
+    position: absolute; top: 10px; right: 10px; font-size: 18px;
+    color: var(--border); cursor: pointer; background: none; border: none;
+  }
+  .fav.on { color: var(--accent); }
+  /* ---- 图表 ---- */
   .chart-card {
     background: var(--card); border-radius: 14px; padding: 14px;
     margin-bottom: 12px; box-shadow: var(--shadow);
   }
-  .chart-card h3 { margin: 0 0 8px; font-size: 14px; }
+  .chart-card h3 { font-size: 14px; margin-bottom: 8px; }
   .chart-card svg { display: block; width: 100%; height: auto; }
-
+  /* ---- 弹窗 ---- */
+  .modal-mask {
+    display: none; position: fixed; inset: 0; z-index: 50;
+    background: rgba(0,0,0,.5); align-items: flex-end; justify-content: center;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: var(--card); width: 100%; max-width: 500px;
+    border-radius: 20px 20px 0 0; padding: 16px; max-height: 80vh; overflow-y: auto;
+  }
+  .modal h2 { font-size: 16px; margin-bottom: 8px; }
+  .modal .close {
+    position: absolute; top: 12px; right: 16px; font-size: 20px;
+    background: none; border: none; color: var(--muted);
+  }
+  .hist-stats { display: flex; gap: 8px; margin: 10px 0; }
+  .hist-stat { flex: 1; text-align: center; padding: 8px; background: var(--bg); border-radius: 8px; }
+  .hist-stat .v { font-size: 14px; font-weight: 700; color: var(--price); }
+  .hist-stat .l { font-size: 10px; color: var(--muted); }
+  .modal .buy-btn {
+    width: 100%; padding: 13px; border-radius: 24px; border: none; margin-top: 12px;
+    background: var(--accent); color: #fff; font-size: 15px; font-weight: 600;
+  }
   /* ---- 骨架屏 ---- */
-  .skeleton { background: linear-gradient(90deg, var(--card) 25%, var(--bg) 50%, var(--card) 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: 14px; height: 80px; margin-bottom: 10px; }
+  .skeleton {
+    background: linear-gradient(90deg, var(--card) 25%, var(--bg) 50%, var(--card) 75%);
+    background-size: 200% 100%; animation: shimmer 1.2s infinite;
+    border-radius: 14px; height: 96px; margin-bottom: 10px;
+  }
   @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-
   /* ---- 底部 Tab ---- */
   .tabbar {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
@@ -125,17 +167,15 @@
   }
   .tab .icon { font-size: 20px; display: block; margin-bottom: 2px; }
   .tab.active { color: var(--accent); font-weight: 600; }
-
   /* ---- 我的页 ---- */
   .me-card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
-  .me-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .me-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
   .me-row:last-child { border-bottom: none; }
-  .switch { position: relative; width: 44px; height: 24px; background: var(--border); border-radius: 12px; cursor: pointer; }
+  .switch { position: relative; width: 46px; height: 26px; background: var(--border); border-radius: 13px; cursor: pointer; }
   .switch.on { background: var(--accent); }
-  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: #fff; border-radius: 50%; transition: .2s; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; background: #fff; border-radius: 50%; transition: .2s; }
   .switch.on::after { left: 22px; }
-
-  .empty { text-align: center; color: var(--muted); padding: 40px 20px; font-size: 13px; }
+  .empty { text-align: center; color: var(--muted); padding: 50px 20px; font-size: 13px; }
   details summary { font-size: 12px; color: var(--muted); cursor: pointer; padding: 8px 0; }
   pre { background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; font-size: 10px; overflow: auto; max-height: 200px; }
 </style>
@@ -144,7 +184,7 @@
 
 <div class="appbar">
   <h1>🛍️ 比价猎手</h1>
-  <p>京东 · 淘宝 · 拼多多 三平台实时比价</p>
+  <p>京东 · 淘宝 · 拼多多 三平台实时比价 · 查历史价防虚假促销</p>
 </div>
 
 <div class="searchbar">
@@ -152,38 +192,58 @@
     <input id="kw" type="text" placeholder="输入关键词, 如 蓝牙耳机" value="蓝牙耳机" />
     <button id="runBtn">搜索</button>
   </div>
-  <div class="chips" id="chips">
-    <span class="chip on" data-p="jd">京东</span>
-    <span class="chip on" data-p="taobao">淘宝</span>
-    <span class="chip on" data-p="pdd">拼多多</span>
+  <div class="hot">
+    <span class="lbl">🔥 热门:</span>
+    <span class="hot-tag">蓝牙耳机</span>
+    <span class="hot-tag">机械键盘</span>
+    <span class="hot-tag">运动鞋</span>
+    <span class="hot-tag">保温杯</span>
+    <span class="hot-tag">显示器</span>
+    <span class="hot-tag">充电宝</span>
   </div>
 </div>
 
-<div class="stats">
-  <div class="stat"><div class="n" id="stRaw">-</div><div class="l">原始</div></div>
-  <div class="stat"><div class="n" id="stClean">-</div><div class="l">清洗</div></div>
-  <div class="stat"><div class="n" id="stKept">-</div><div class="l">去重</div></div>
-  <div class="stat"><div class="n" id="stLow">-</div><div class="l">最低价</div></div>
-  <div class="stat"><div class="n" id="stHigh">-</div><div class="l">最高价</div></div>
+<div class="toolbar" id="toolbar">
+  <span class="chip on" data-p="jd">京东</span>
+  <span class="chip on" data-p="taobao">淘宝</span>
+  <span class="chip on" data-p="pdd">拼多多</span>
+  <span style="width:12px"></span>
+  <span class="chip on" data-sort="price">价格↑</span>
+  <span class="chip" data-sort="sales">销量</span>
+  <span class="chip" data-sort="score">性价比</span>
+  <span class="chip" data-sort="shopScore">评分</span>
 </div>
 
-<!-- 视图: 列表 -->
+<div class="stats">
+  <div class="stat"><div class="n" id="stKept">-</div><div class="l">商品数</div></div>
+  <div class="stat"><div class="n" id="stLow">-</div><div class="l">最低价</div></div>
+  <div class="stat"><div class="n" id="stAvg">-</div><div class="l">平均价</div></div>
+  <div class="stat"><div class="n" id="stDrop">-</div><div class="l">降价款</div></div>
+</div>
+
+<!-- 列表 -->
 <div class="view active" id="view-list">
   <div id="listBox"><div class="empty">输入关键词开始比价 →</div></div>
 </div>
 
-<!-- 视图: 对比 (图表) -->
-<div class="view" id="view-chart">
-  <div class="chart-card"><h3>📊 价格横向对比</h3><div id="boxBar" class="empty">暂无数据</div></div>
-  <div class="chart-card"><h3>📈 价格趋势</h3><div id="boxTrend" class="empty">暂无数据</div></div>
+<!-- 收藏 -->
+<div class="view" id="view-fav">
+  <div id="favBox"><div class="empty">还没有收藏商品<br>点商品卡片右上角 ♡ 收藏</div></div>
 </div>
 
-<!-- 视图: 我的 -->
+<!-- 图表 -->
+<div class="view" id="view-chart">
+  <div class="chart-card"><h3>📊 价格横向对比</h3><div id="boxBar" class="empty">暂无数据</div></div>
+  <div class="chart-card"><h3>📈 价格趋势 (按排名)</h3><div id="boxTrend" class="empty">暂无数据</div></div>
+</div>
+
+<!-- 我的 -->
 <div class="view" id="view-me">
   <div class="me-card">
     <div class="me-row"><span>🌙 深色模式</span><div class="switch" id="themeSwitch"></div></div>
-    <div class="me-row"><span>📦 每平台条数</span><span id="limitShow">8</span></div>
-    <div class="me-row"><span>🔔 版本号</span><span>v1.0.0</span></div>
+    <div class="me-row"><span>📦 每平台采集条数</span><span id="limitShow">8</span></div>
+    <div class="me-row"><span>🔖 已收藏</span><span id="favCount">0</span></div>
+    <div class="me-row"><span>🔔 版本号</span><span>v2.0.0</span></div>
   </div>
   <div class="me-card">
     <h3 style="margin:0 0 8px; font-size:14px;">🧪 内置示例</h3>
@@ -192,9 +252,22 @@
   </div>
 </div>
 
+<!-- 商品详情弹窗 -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal" style="position:relative">
+    <button class="close" id="modalClose">✕</button>
+    <h2 id="modalTitle">-</h2>
+    <div class="tags" id="modalTags"></div>
+    <div class="hist-stats" id="modalHistStats"></div>
+    <div id="modalChart"></div>
+    <button class="buy-btn" id="modalBuy">去平台购买 ›</button>
+  </div>
+</div>
+
 <!-- 底部 Tab -->
 <div class="tabbar">
   <div class="tab active" data-view="view-list"><span class="icon">🛒</span>比价</div>
+  <div class="tab" data-view="view-fav"><span class="icon">🔖</span>收藏</div>
   <div class="tab" data-view="view-chart"><span class="icon">📊</span>图表</div>
   <div class="tab" data-view="view-me"><span class="icon">👤</span>我的</div>
 </div>
@@ -203,6 +276,10 @@
 <script>
 const $ = id => document.getElementById(id);
 let lastResult = null;
+let currentProducts = [];
+let favorites = JSON.parse(localStorage.getItem("favs") || "[]");
+let sortBy = "price";
+let currentKeyword = "蓝牙耳机";
 
 // ---- Tab 切换 ----
 document.querySelectorAll(".tab").forEach(t => {
@@ -211,12 +288,35 @@ document.querySelectorAll(".tab").forEach(t => {
     document.querySelectorAll(".view").forEach(x => x.classList.remove("active"));
     t.classList.add("active");
     $(t.dataset.view).classList.add("active");
+    if (t.dataset.view === "view-fav") renderFavs();
   });
 });
 
 // ---- 平台 chips ----
-document.querySelectorAll("#chips .chip").forEach(c => {
+document.querySelectorAll("#toolbar .chip[data-p]").forEach(c => {
   c.addEventListener("click", () => c.classList.toggle("on"));
+});
+
+// ---- 排序 chips ----
+document.querySelectorAll("#toolbar .chip[data-sort]").forEach(c => {
+  c.addEventListener("click", () => {
+    document.querySelectorAll("#toolbar .chip[data-sort]").forEach(x => x.classList.remove("on"));
+    c.classList.add("on");
+    sortBy = c.dataset.sort;
+    if (currentProducts.length) { applySort(); renderList(); }
+  });
+});
+
+function applySort() {
+  if (sortBy === "price") currentProducts.sort((a, b) => a.price - b.price);
+  else if (sortBy === "sales") currentProducts.sort((a, b) => b.sales - a.sales);
+  else if (sortBy === "score") currentProducts.sort((a, b) => b.costScore - a.costScore);
+  else if (sortBy === "shopScore") currentProducts.sort((a, b) => b.shopScore - a.shopScore);
+}
+
+// ---- 热门标签 ----
+document.querySelectorAll(".hot-tag").forEach(t => {
+  t.addEventListener("click", () => { $("kw").value = t.textContent; runSearch(); });
 });
 
 // ---- 深色模式 ----
@@ -232,79 +332,147 @@ themeSw.addEventListener("click", () => {
   themeSw.classList.toggle("on");
 });
 
-// ---- 渲染 ----
-function platformBadge(p) { return `<span class="badge ${p}">${p}</span>`; }
+// ---- 工具函数 ----
+function platformBadge(p) {
+  const map = { jd: "京东", taobao: "淘宝", pdd: "拼多多" };
+  const colors = { jd: "var(--jd)", taobao: "var(--taobao)", pdd: "var(--pdd)" };
+  return `<span class="tag platform" style="background:${colors[p]}">${map[p] || p}</span>`;
+}
 function recBadge(r) {
-  if (r.includes("推荐")) return `<span class="badge rec">${r}</span>`;
-  if (r === "备选") return `<span class="badge alt">${r}</span>`;
+  if (!r) return "";
+  if (r.includes("推荐")) return `<span class="tag rec">${r}</span>`;
+  if (r === "备选") return `<span class="tag alt">备选</span>`;
   return "";
 }
+function thumbEmoji(p) { return { jd: "🛒", taobao: "🐱", pdd: "🍊" }[p] || "📦"; }
 function thumbColor(p) { return { jd: "var(--jd)", taobao: "var(--taobao)", pdd: "var(--pdd)" }[p] || "#4c78a8"; }
+function isFav(pid) { return favorites.some(f => f.productId === pid); }
 
-function render(result) {
-  lastResult = result;
-  $("stRaw").textContent = result.stats.input;
-  $("stClean").textContent = result.stats.cleaned;
-  $("stKept").textContent = result.stats.kept;
-  const prices = result.products.map(p => p.price);
-  $("stLow").textContent = prices.length ? "¥" + Math.min(...prices).toFixed(0) : "-";
-  $("stHigh").textContent = prices.length ? "¥" + Math.max(...prices).toFixed(0) : "-";
-
-  // 列表
+// ---- 渲染列表 ----
+function renderList() {
   const box = $("listBox");
   box.innerHTML = "";
-  result.products.forEach((p, i) => {
+  currentProducts.forEach((p, i) => {
     const div = document.createElement("div");
     div.className = "product";
+    const h = p.history || {};
+    const dropTag = h.dropPct > 5 ? `<span class="tag drop">↓${h.dropPct}%</span>` : "";
+    const lowestTag = h.isLowest ? `<span class="tag lowest">历史最低</span>` : "";
+    const rmly = h.histAvg ? `<span class="rmly">¥${h.histAvg.toFixed(0)}</span>` : "";
     div.innerHTML = `
-      <div class="thumb" style="background:${thumbColor(p.platform)}">${p.platform.toUpperCase()[0]}</div>
+      <button class="fav ${isFav(p.productId) ? "on" : ""}" data-pid="${p.productId}">${isFav(p.productId) ? "♥" : "♡"}</button>
+      <div class="thumb" style="background:${thumbColor(p.platform)}">${thumbEmoji(p.platform)}</div>
       <div class="info">
-        <div class="name">${platformBadge(p.platform)}${recBadge(p.recommendation)}${p.name}</div>
+        <div class="name">${p.name}</div>
+        <div class="tags">${platformBadge(p.platform)}${recBadge(p.recommendation)}${dropTag}${lowestTag}</div>
         <div class="meta">${p.shop} · 销量 ${p.sales.toLocaleString()} · 评分 ${p.shopScore.toFixed(2)}</div>
-        <button class="buy-btn" data-url="${p.url}" data-platform="${p.platform}">去 ${p.platform === 'jd' ? '京东' : p.platform === 'taobao' ? '淘宝' : '拼多多'} 查看 ›</button>
       </div>
       <div class="right">
-        <div class="price">¥${p.price.toFixed(2)}</div>
-        <div class="score">性价比 ${p.costScore.toFixed(1)}</div>
+        <div class="price-row">${rmly}<span class="price"><span class="yen">¥</span>${p.price.toFixed(2)}</span></div>
+        <div class="score-bar"><div class="score-fill" style="width:${p.costScore}%"></div></div>
+        <div class="score-txt">性价比 ${p.costScore.toFixed(1)}</div>
       </div>`;
+    div.addEventListener("click", (e) => {
+      if (e.target.classList.contains("fav")) return;
+      openModal(p);
+    });
     box.appendChild(div);
   });
 
-  // 绑定"去购买"按钮 - 新窗口打开, 避免在 PWA 内部跳转
-  box.querySelectorAll(".buy-btn").forEach(btn => {
+  // 收藏按钮
+  box.querySelectorAll(".fav").forEach(btn => {
     btn.addEventListener("click", (e) => {
-      e.preventDefault();
       e.stopPropagation();
-      let url = btn.dataset.url;
-      const plat = btn.dataset.platform;
-      // 如果是示例数据 (url=#), 自动跳到对应平台的搜索页
-      if (!url || url === "#") {
-        const keyword = encodeURIComponent(($("kw").value || "蓝牙耳机").trim() || "蓝牙耳机");
-        if (plat === "jd") url = `https://search.jd.com/Search?keyword=${keyword}`;
-        else if (plat === "taobao") url = `https://s.taobao.com/search?q=${keyword}`;
-        else if (plat === "pdd") url = `https://mobile.yangkeduo.com/search_result.html?search_key=${keyword}`;
+      const pid = btn.dataset.pid;
+      const idx = favorites.findIndex(f => f.productId === pid);
+      if (idx >= 0) { favorites.splice(idx, 1); btn.classList.remove("on"); btn.textContent = "♡"; }
+      else {
+        const prod = currentProducts.find(p => p.productId === pid);
+        if (prod) { favorites.push(prod); btn.classList.add("on"); btn.textContent = "♥"; }
       }
-      window.open(url, "_blank", "noopener,noreferrer");
+      localStorage.setItem("favs", JSON.stringify(favorites));
+      $("favCount").textContent = favorites.length;
     });
   });
+}
 
-  // 图表
+// ---- 渲染收藏 ----
+function renderFavs() {
+  const box = $("favBox");
+  $("favCount").textContent = favorites.length;
+  if (!favorites.length) { box.innerHTML = '<div class="empty">还没有收藏商品<br>点商品卡片右上角 ♡ 收藏</div>'; return; }
+  box.innerHTML = "";
+  favorites.forEach((p) => {
+    const div = document.createElement("div");
+    div.className = "product";
+    div.innerHTML = `
+      <div class="thumb" style="background:${thumbColor(p.platform)}">${thumbEmoji(p.platform)}</div>
+      <div class="info">
+        <div class="name">${p.name}</div>
+        <div class="tags">${platformBadge(p.platform)}</div>
+        <div class="meta">${p.shop} · 销量 ${p.sales.toLocaleString()}</div>
+      </div>
+      <div class="right">
+        <div class="price"><span class="yen">¥</span>${p.price.toFixed(2)}</div>
+        <div class="score-txt">性价比 ${p.costScore.toFixed(1)}</div>
+      </div>`;
+    div.addEventListener("click", () => openModal(p));
+    box.appendChild(div);
+  });
+}
+
+// ---- 详情弹窗 ----
+function openModal(p) {
+  $("modalTitle").textContent = p.name;
+  $("modalTags").innerHTML = platformBadge(p.platform) + recBadge(p.recommendation);
+  const h = p.history || {};
+  $("modalHistStats").innerHTML = `
+    <div class="hist-stat"><div class="v">¥${p.price.toFixed(2)}</div><div class="l">当前价</div></div>
+    <div class="hist-stat"><div class="v">¥${(h.histLow || p.price).toFixed(0)}</div><div class="l">历史最低</div></div>
+    <div class="hist-stat"><div class="v">¥${(h.histHigh || p.price).toFixed(0)}</div><div class="l">历史最高</div></div>
+    <div class="hist-stat"><div class="v">${h.dropPct ? h.dropPct.toFixed(1) + "%" : "-"}</div><div class="l">降幅</div></div>`;
+  $("modalChart").innerHTML = PriceEngine.historyChart(h);
+  $("modalBuy").onclick = () => {
+    let url = p.url;
+    if (!url || url === "#") {
+      const kw = encodeURIComponent(currentKeyword);
+      if (p.platform === "jd") url = `https://search.jd.com/Search?keyword=${kw}`;
+      else if (p.platform === "taobao") url = `https://s.taobao.com/search?q=${kw}`;
+      else url = `https://mobile.yangkeduo.com/search_result.html?search_key=${kw}`;
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+  $("modalMask").classList.add("show");
+}
+$("modalClose").addEventListener("click", () => $("modalMask").classList.remove("show"));
+$("modalMask").addEventListener("click", (e) => { if (e.target === $("modalMask")) $("modalMask").classList.remove("show"); });
+
+// ---- 渲染 ----
+function render(result) {
+  lastResult = result;
+  currentProducts = result.products;
+  currentKeyword = result.keyword;
+  $("stKept").textContent = result.stats.kept;
+  const prices = result.products.map(p => p.price);
+  $("stLow").textContent = prices.length ? "¥" + Math.min(...prices).toFixed(0) : "-";
+  $("stAvg").textContent = prices.length ? "¥" + (prices.reduce((a,b)=>a+b,0)/prices.length).toFixed(0) : "-";
+  $("stDrop").textContent = result.products.filter(p => p.history && p.history.dropPct > 5).length;
+  applySort();
+  renderList();
   $("boxBar").innerHTML = result.charts.bar;
   $("boxTrend").innerHTML = result.charts.trend;
-
-  // 原始示例 (首屏)
   if (result.rawSample) $("rawJson").textContent = JSON.stringify(result.rawSample, null, 2);
 }
 
 function skeleton() {
-  $("listBox").innerHTML = Array(5).fill('<div class="skeleton"></div>').join("");
+  $("listBox").innerHTML = Array(4).fill('<div class="skeleton"></div>').join("");
 }
 
 // ---- 运行 ----
 function runSearch() {
   const kw = $("kw").value.trim();
   if (!kw) { alert("请输入关键词"); return; }
-  const platforms = [...document.querySelectorAll("#chips .chip.on")].map(c => c.dataset.p);
+  const platforms = [...document.querySelectorAll("#toolbar .chip[data-p].on")].map(c => c.dataset.p);
   if (!platforms.length) { alert("至少选一个平台"); return; }
   skeleton();
   $("runBtn").textContent = "…";
@@ -318,9 +486,8 @@ function runSearch() {
 $("runBtn").addEventListener("click", runSearch);
 $("kw").addEventListener("keydown", e => { if (e.key === "Enter") runSearch(); });
 
-// ---- 初始化: 加载内置示例 (蓝牙耳机), 模拟 sample_input.json ----
+// ---- 初始化示例 ----
 function loadSample() {
-  // 这里复刻 Python 版 sample_input 的清洗/去重结果, 保证首屏与 Web 版一致
   const rawSample = [
     { platform: "pdd", name: "百亿补贴 蓝牙耳机 入耳式 包邮", price: 49.90, sales: 58000, shopScore: 4.60, shop: "百亿补贴优选店" },
     { platform: "pdd", name: "品牌直降 蓝牙耳机 迷你隐形", price: 69.80, sales: 22000, shopScore: 4.55, shop: "品牌直降店" },
@@ -329,19 +496,12 @@ function loadSample() {
     { platform: "jd", name: "【热卖爆款】无线蓝牙耳机", price: 159.50, sales: 8600, shopScore: 4.85, shop: "小米京东自营店" },
     { platform: "taobao", name: "【官方旗舰店】蓝牙耳机 降噪长续航", price: 229.00, sales: 4200, shopScore: 4.92, shop: "官方旗舰店" },
   ];
-  // 用同一套打分/排序逻辑处理
-  const result = {
-    keyword: "蓝牙耳机", platforms: ["jd", "taobao", "pdd"],
-    stats: { input: 7, cleaned: 7, kept: 6, dropped: 1 },
-    products: rawSample,
-    rawSample: [
-      ...rawSample,
-      { platform: "jd", name: "无线蓝牙耳机(重复)", price: 129.00, sales: 11000, shopScore: 4.88, shop: "京东自营旗舰店" },
-    ],
-  };
-  // 复用引擎的打分函数
-  PriceEngine.run; // noop
-  // 手动打分 (与引擎同公式)
+  const engineOut = PriceEngine.run({ keyword: "蓝牙耳机", limit: 6 });
+  // 给示例数据加上 history
+  rawSample.forEach((p, i) => {
+    p.url = "#"; p.productId = "sample_" + i; p.collectedAt = new Date().toISOString();
+    p.history = engineOut.products[i] ? engineOut.products[i].history : null;
+  });
   const prices = rawSample.map(p => p.price);
   const pLo = Math.min(...prices), pHi = Math.max(...prices);
   const sLo = Math.min(...rawSample.map(p => p.sales)), sHi = Math.max(...rawSample.map(p => p.sales));
@@ -349,9 +509,7 @@ function loadSample() {
   rawSample.forEach(p => {
     const norm = (v, lo, hi) => (hi - lo < 1e-9 ? 0.5 : (v - lo) / (hi - lo));
     p.costScore = Math.round(100 * (0.45 * (1 - norm(p.price, pLo, pHi)) + 0.30 * norm(p.sales, sLo, sHi) + 0.25 * norm(p.shopScore, cLo, cHi)) * 10) / 10;
-    p.url = "#"; p.productId = ""; p.collectedAt = new Date().toISOString(); p.normName = ""; p.dedupKey = "";
   });
-  // 推荐标注
   const byScore = [...rawSample].sort((a, b) => b.costScore - a.costScore);
   const n = rawSample.length;
   const top25 = byScore[Math.max(0, Math.floor(n * 0.25) - 1)].costScore;
@@ -362,20 +520,19 @@ function loadSample() {
     else if (p.costScore >= top50) p.recommendation = "备选";
     else p.recommendation = "";
   });
-  // 复用引擎的 SVG 渲染
-  result.charts = {
-    bar: window.__engineBar ? window.__engineBar(rawSample) : PriceEngine.run({ keyword: "蓝牙耳机", limit: 6 }).charts.bar,
-    trend: PriceEngine.run({ keyword: "蓝牙耳机", limit: 6 }).charts.trend,
+  const result = {
+    keyword: "蓝牙耳机", platforms: ["jd", "taobao", "pdd"],
+    stats: { input: 7, cleaned: 7, kept: 6, dropped: 1 },
+    products: rawSample,
+    charts: engineOut.charts,
+    rawSample: [...rawSample, { platform: "jd", name: "无线蓝牙耳机(重复)", price: 129.00, sales: 11000, shopScore: 4.88, shop: "京东自营旗舰店" }],
   };
-  // 用引擎真实 SVG (保证样式一致)
-  const engineOut = PriceEngine.run({ keyword: "蓝牙耳机", limit: 6 });
-  result.charts = engineOut.charts;
   render(result);
 }
 
 loadSample();
 
-// ---- Service Worker 注册 ----
+// ---- Service Worker ----
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
